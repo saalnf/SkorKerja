@@ -23,8 +23,14 @@ function getConnectionString(): string {
 
 export function getPool(): Pool {
   if (!global.__skorkerjaPgPool) {
+    const connectionString = getConnectionString();
+    const isLocalhost =
+      connectionString.includes("localhost") ||
+      connectionString.includes("127.0.0.1");
+
     global.__skorkerjaPgPool = new Pool({
-      connectionString: getConnectionString(),
+      connectionString,
+      ssl: isLocalhost ? false : { rejectUnauthorized: false },
       max: 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
